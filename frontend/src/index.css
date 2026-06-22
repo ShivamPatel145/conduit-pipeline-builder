@@ -1,0 +1,323 @@
+/* Global styles: imports the typefaces, seeds the default (dark) CSS variables on
+   :root so first paint is themed before JS runs, restyles ReactFlow's internals
+   to match, and defines the keyframes / interaction states the inline-styled
+   components rely on. */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Type tokens — referenced via var() throughout the app. */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Default dark palette (mirrors theme/tokens.js dark) to avoid a flash of
+     unstyled content before the ThemeProvider applies the active theme. */
+  --bg-app: #0a0c11;
+  --bg-canvas: #0c0e14;
+  --bg-panel: #12141c;
+  --bg-elev: #171a23;
+  --bg-hover: #1d212c;
+  --bg-field: #0e1016;
+  --border: #23262f;
+  --border-strong: #323744;
+  --text: #e8eaf0;
+  --text-dim: #969db0;
+  --text-faint: #5d6473;
+  --accent: #6366f1;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-node: 0 6px 20px -8px rgba(0, 0, 0, 0.4);
+  --shadow-overlay: 0 18px 50px -12px rgba(0, 0, 0, 0.6);
+  --grid: #1a1e29;
+  --scrim: rgba(5, 7, 12, 0.62);
+  --minimap-mask: rgba(10, 12, 17, 0.6);
+  --status-ready: #2f9c78;
+  --status-error: #d9544c;
+  --status-running: #6366f1;
+
+  color-scheme: dark light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-app);
+  color: var(--text);
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+/* ReactFlow overrides */
+
+.react-flow {
+  background: var(--bg-canvas);
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+/* Handles — small circular ports colored by node accent (set inline). The
+   hover lift + ring is unified here so every node behaves identically. */
+.react-flow__handle {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.react-flow__handle.cdt-handle:hover {
+  transform: translateY(-50%) scale(1.35);
+}
+
+.react-flow__handle.connecting {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.react-flow__handle-connecting {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* Hide the default node focus outline; selection is shown via our own ring. */
+.react-flow__node {
+  font-family: var(--font-sans);
+}
+
+.react-flow__node:focus,
+.react-flow__node:focus-visible {
+  outline: none;
+}
+
+.react-flow__node.selected {
+  outline: none;
+}
+
+/* Edge flow animation — the dashed overlay drawn by PipelineEdge. */
+.cdt-edge-flow {
+  stroke-dasharray: 5 6;
+  animation: cdt-flow 0.6s linear infinite;
+}
+
+@keyframes cdt-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--accent);
+}
+
+/* Controls + minimap chrome */
+.react-flow__minimap {
+  bottom: 14px;
+  right: 14px;
+}
+
+.react-flow__minimap-mask {
+  fill: var(--minimap-mask);
+}
+
+/* Connection (drag) line */
+.react-flow__connectionline path,
+.react-flow__connection-path {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* Component interaction states */
+
+.cdt-input:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+}
+
+.cdt-btn:not(:disabled):hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.cdt-btn:not(:disabled):active {
+  transform: translateY(0);
+}
+
+.cdt-icon-btn:hover {
+  background: var(--bg-hover) !important;
+  color: var(--text) !important;
+}
+
+.cdt-lib-item:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+
+.cdt-lib-item:active {
+  cursor: grabbing;
+}
+
+/* Focus-visible accessibility ring for keyboard users. */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Scrollbars */
+
+.cdt-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.cdt-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+.cdt-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+}
+
+.cdt-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* Keyframes + utility animations */
+
+@keyframes cdt-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--cdt-pulse-color, var(--accent));
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 5px transparent;
+    opacity: 0.85;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 1;
+  }
+}
+
+.cdt-pulse {
+  animation: cdt-pulse 1.6s ease-out infinite;
+}
+
+@keyframes cdt-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cdt-modal-in {
+  animation: cdt-modal-in 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes cdt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cdt-fade {
+  animation: cdt-fade 0.2s ease-out;
+}
+
+@keyframes cdt-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cdt-toast-in {
+  animation: cdt-toast-in 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes cdt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cdt-spin {
+  animation: cdt-spin 0.8s linear infinite;
+}
+
+/* Indeterminate top progress bar shown while a pipeline runs. */
+.cdt-progress {
+  position: relative;
+  height: 2px;
+  flex: 0 0 2px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+
+.cdt-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--accent);
+  animation: cdt-bar 1s ease-in-out infinite;
+}
+
+@keyframes cdt-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .cdt-edge-flow {
+    animation: none;
+  }
+}
